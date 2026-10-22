@@ -80,9 +80,9 @@ class _PlayState extends State<Play>{
   @override void initState(){super.initState();if(widget.mode=='Equal Split'||widget.mode=='Random Split')_shares();}
   @override void dispose(){timer?.cancel();super.dispose();}
   void _shares(){final n=widget.players.length;if(widget.mode=='Equal Split'){final q=widget.bill~/n,r=widget.bill%n;shares=List.generate(n,(i)=>q+(i<r?1:0));}else{final w=List.generate(n,(_)=>rng.nextInt(100)+1);final sum=w.reduce((x,y)=>x+y);shares=w.map((x)=>widget.bill*x~/sum).toList();for(int i=0;shares.fold<int>(0,(x,y)=>x+y)<widget.bill;i++)shares[i%n]++;}}
-  Future<void> _draw()async{if(busy||done)return;setState(()=>busy=true);final v=widget.players[rng.nextInt(widget.players.length)];await Future.delayed(const Duration(milliseconds:1800));if(mounted)setState(()=>{payer=v,busy=false,done=true});}
-  void _start(){if(started||done)return;setState(()=>started=true);timer=Timer.periodic(const Duration(seconds:1),(t){if(secs<=1){t.cancel();final lose=a==b?widget.players[rng.nextInt(2)]:(a>b?widget.players[1]:widget.players[0]);setState(()=>{secs=0,payer=lose,done=true});}else{setState(()=>secs--);}});}
-  void _tap(bool left){if(!started||done)return;setState(()=>left?a++:b++);}
+  Future<void> _draw()async{if(busy||done)return;setState(()=>busy=true);final v=widget.players[rng.nextInt(widget.players.length)];await Future.delayed(const Duration(milliseconds:1800));if(mounted)setState(() { payer=v; busy=false; done=true; });}
+  void _start(){if(started||done)return;setState(()=>started=true);timer=Timer.periodic(const Duration(seconds:1),(t){if(secs<=1){t.cancel();final lose=a==b?widget.players[rng.nextInt(2)]:(a>b?widget.players[1]:widget.players[0]);setState(() { secs=0; payer=lose; done=true; });}else{setState(()=>secs--);}});}
+  void _tap(bool left){if(!started||done)return;setState(() { if (left) { a++; } else { b++; } });}
   @override Widget build(BuildContext c){
     final split=widget.mode=='Equal Split'||widget.mode=='Random Split';final battle=widget.mode=='Tap Battle';
     return Scaffold(appBar:AppBar(title:Text(widget.mode)),body:ListView(padding:const EdgeInsets.all(18),children:[
@@ -108,7 +108,7 @@ class _PlayState extends State<Play>{
         const SizedBox(height:10),Text(names[payer!],textAlign:TextAlign.center,style:TextStyle(fontSize:30,fontWeight:FontWeight.w900,color:cs[payer!])),
         const Text('pays the full bill!',textAlign:TextAlign.center),Text(cash(widget.bill),textAlign:TextAlign.center,style:const TextStyle(fontSize:36,fontWeight:FontWeight.w900)),
         FilledButton(onPressed:()=>Navigator.pop(c,widget.mode+' · '+names[payer!]+' pays '+cash(widget.bill)),child:const Text('Save result & home')),
-        OutlinedButton(onPressed:()=>setState(()=>{busy=false,done=false,payer=null,started=false,secs=15,a=0,b=0}),child:const Text('Play again')),
+        OutlinedButton(onPressed:()=>setState(() { busy=false; done=false; payer=null; started=false; secs=15; a=0; b=0; }),child:const Text('Play again')),
       ],
     ]));
   }
